@@ -56,7 +56,6 @@ arrival_inventory <- function(arrivals, initial_inventory){
 
 
 
-
 #simulating placements
 
 arrivals_ex <- data.frame(origin = c("12", "9", "12", "9"), 
