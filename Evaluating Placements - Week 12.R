@@ -1,4 +1,4 @@
-#making inventory tracker
+#making inventory tracker/simulating requests
 
 arrival_inventory <- function(arrivals, initial_inventory){
   if(!all(c("origin", "destination", "arrival_time") %in% names(arrivals))) {
@@ -10,15 +10,18 @@ arrival_inventory <- function(arrivals, initial_inventory){
     stop("initial_inventory must be a value greater than 0")
   }
   
+  arrivals <- arrivals[order(arrivals$arrival_time), ]
   inventory <- initial_inventory
+  fufilled_sum <- 0
   
   results <- data.frame(station = character(),
                         time = as.POSIXct(character(),
                                           tz = "UTC"),
                         event = character(),
                         change = numeric(),
-                        availability = numeric(),
-                        fufilled_req = logical()
+                        inventory = numeric(),
+                        fufilled_req = logical(),
+                        fufilled_sum = numeric()
   )
   for (i in seq_len(nrow(arrivals))) {
     origin <- arrivals$origin[i]
@@ -29,22 +32,29 @@ arrival_inventory <- function(arrivals, initial_inventory){
     if(!origin %in% stations || !destination %in% stations){
       stop ("arrivals has unknown station value")
     }
-    if (inventory[origin] > 0) {
+    
+    fufilled <- inventory[origin] > 0
+    
+    
+    if (fufilled) {
       inventory[origin] <- inventory[origin] - 1
       inventory[destination] <- inventory[destination] + 1
-      
-      
-      results <- rbind(results, data.frame(station = origin,
-                                           time = time,
-                                           event = "trip",
-                                           change = -1,
-                                           inventory = inventory[origin],
-                                           fufilled_req = TRUE
-      ))
+      fufilled_sum <- fufilled_sum + 1
     }
+    
+    results <- rbind(results, data.frame(station = origin,
+                                         time = time,
+                                         event = "trip",
+                                         change = -1,
+                                         inventory = as.numeric(inventory[stations]),
+                                         fufilled_req = fufilled,
+                                         fufilled_sum = fufilled_sum
+    ))
   }
-  return(results)
+  return(list(results = results))
 }
+
+
 
 
 #simulating placements
@@ -67,3 +77,22 @@ even_dist_df
 
 demand_dist_df <- arrival_inventory(arrivals_ex, demand_dist)
 demand_dist_df
+
+
+
+
+
+#evaluating placements - 1 day sim
+
+one_day <- arrivals |> 
+  filter(as.Date(arrivals$arrival_time) == as.Date("2022-02-22"),
+         origin %in% c("9", "12"),
+         destination %in% c("9", "12"))
+
+even_dist_small <- arrival_inventory(one_day, even_dist)
+even_dist_small
+
+
+demand_dist_small <- arrival_inventory(one_day, demand_dist)
+demand_dist_small
+
