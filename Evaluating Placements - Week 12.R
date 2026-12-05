@@ -92,6 +92,53 @@ even_dist_small <- arrival_inventory(one_day, even_dist)
 even_dist_small
 
 
+
+
+#evaluating placements - 100 day sim
+
+less_stations <- arrivals |> 
+  mutate(origin = as.character(origin),
+         destination = as.character(destination)) |> 
+  filter(origin %in% c("9", "12"),
+         destination %in% c("9", "12"))
+
+simulation_100 <- function(less_stations, initial_even, initial_demand){
+  
+  days <- seq(min(as.Date(less_stations$arrival_time)),
+              by = "day",
+              length = 100)
+  
+  inventory_even <- initial_even
+  daily_results_even <- list()
+  
+  inventory_demand <- initial_demand
+  daily_results_demand <- list()
+
+             
+  for (d in days) {
+        
+        daily_arrivals <- less_stations[
+          as.Date(less_stations$arrival_time) == d,
+        ]
+        even_sim <- arrival_inventory(daily_arrivals, inventory_even)
+        inventory_even <- even_sim$final_inventory
+        daily_results_even[[as.character(d)]] <- even_sim$results
+        
+        demand_sim <- arrival_inventory(daily_arrivals, inventory_demand)
+        inventory_demand <- demand_sim$final_inventory
+        daily_results_demand[[as.character(d)]] <- demand_sim$results
+
+  }
+  results <- list(inventory_even = inventory_even,
+                  even_results = daily_results_even,
+                  inventory_demand = inventory_demand,
+                  demand_results = daily_results_demand)
+  
+  return(results)
+  }
+
+
+simulation_100(less_stations, even_dist, demand_dist)
 demand_dist_small <- arrival_inventory(one_day, demand_dist)
 demand_dist_small
 
