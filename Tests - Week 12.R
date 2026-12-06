@@ -100,9 +100,9 @@ count_test <- rates |>
   arrange(desc(rate)) |>
   select(origin, destination)
 
-count_test_rate |> 
+count_test_rate <- rates |> 
   filter(origin == count_test$origin,
-         destinatin == count_test$destination)
+         destination == count_test$destination)
 
 count_sim <- replicate(100, {
   simulation <- simulate_arrivals(count_test_rate, 
@@ -111,5 +111,5 @@ count_sim <- replicate(100, {
   nrow(simulation)
 })
 
-actual_count <- 7* sum(count_test_rate)
+actual_count <- 7 * sum(count_test_rate)
 mean(count_sim, na.rm = TRUE)
