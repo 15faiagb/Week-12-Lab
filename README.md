@@ -13,6 +13,12 @@ The following packages are required to run the functions in this repository:
 - tidyverse
 
 - lubridate
+  
+- testthat
+  
+- dplyr
+  
+- hms
 
 ## Repository Structure
 
