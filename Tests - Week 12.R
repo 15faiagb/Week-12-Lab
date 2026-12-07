@@ -72,12 +72,13 @@ test_that("simulated times are valid", {
   expect_true(all(arrivals$arrival_time < end))
 })
 
+
 #stations
 test_that("simulated stations are valid", {
   expect_true(all(arrivals$destination %in% rates$destination))
   expect_true(all(arrivals$origin %in% rates$origin))
-  expect_true(all(arrivals$origin, arrivals$destination
-                  %in% (rates$origin, rates$destination)))
+  expect_true(all(c(arrivals$origin, arrivals$destination)
+                  %in% (C(rates$origin, rates$destination))))
   
 })
 
@@ -111,5 +112,7 @@ count_sim <- replicate(100, {
   nrow(simulation)
 })
 
-actual_count <- 7 * sum(count_test_rate)
+actual_count <- 7 * sum(count_test_rate$rate)
+
+actual_count
 mean(count_sim, na.rm = TRUE)
