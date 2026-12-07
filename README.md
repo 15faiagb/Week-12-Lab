@@ -6,7 +6,29 @@ This repository contains two functions that work together to help determine whic
 
 Together, these functions generate simulated bike-share network arrivals based on real bike share network data (corrected for gaps in availability to accurately represent demand), and evaluate bike placement decisions based on their ability to meet demand.
 
-## Structure
+## Packages Required
+
+The following packages are required to run the functions in this repository:
+
+- tidyverse
+
+- lubridate
+
+## Repository Structure
+
+### README.MD
+
+- This file, a markdown file explaining the repository, its structure, and the packages that are required to run it.
+
+### Data
+
+- bike_df.csv
+
+  - Copy of sample_bike.csv from the week 10 lab, a CSV file consisting of 6,389 real events (a departure and its respective arrival) with origin, destination, start time, end time, and customer type columns for each event.
+
+### Evaluating Placements - Week 12.R
+
+- A set of simulations and tests using the functions in bike_placement.R to generated simulated and non-simulated data, conduct outcomes for the simulated data, and evaluate placements.
 
 ### bike_placement.R
 
@@ -49,11 +71,3 @@ Together, these functions generate simulated bike-share network arrivals based o
   - Whether bikes are conserved by performing the function
 
   - Whether un-served requests are properly accounted for
-
-## Packages Required
-
-The following packages are required to run the functions in this repository:
-
-- tidyverse
-
-- lubridate
