@@ -14,6 +14,10 @@ The following packages are required to run the functions in this repository:
 
 - lubridate
 
+- testthat
+
+- hms
+
 ## Repository Structure
 
 ### README.MD
