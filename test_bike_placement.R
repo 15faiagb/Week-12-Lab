@@ -104,27 +104,32 @@ bikes_test
 # 2/6 = 1/3
 
 
-inventry_test <- inventory |> 
+inventory_test <- inventory |> 
   filter(station == "10",
          hour(time) == 8,
          time >= as.POSIXct("2022-02-16 08:00:00", tz = "UTC"),
          time < as.POSIXct("2022-02-22 09:00:00", tz = "UTC")) |> 
   select(time, change, count, next_time)
-inventry_test
+inventory_test
 
-inventry_test <- inventry_test |> 
+inventory_test <- inventory_test |> 
   mutate(seconds = as.numeric(
     difftime(next_time, time, units = "secs")
   ),
   seconds_available = ifelse(count > 0,
                              seconds, 0)) |>
   select(time, count, next_time, seconds, seconds_available)
-inventry_test
-sum(inventry_test$seconds)
-sum(inventry_test$seconds_available)
+inventory_test
+sum(inventory_test$seconds)
+sum(inventory_test$seconds_available)
 # 21600/21600 = 1.0
 
 #bike_test/inventory_test = 1/3 / 1 = 0.33
+result <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-22")
+head(result)
+
+rates <- result$rates
+inventory <- result$inventory
 
 rate_test <- rates |> 
   filter(
@@ -147,7 +152,7 @@ zero_arrival <- simulate_arrivals(zero_rate,
                                   "2022-02-17 00:00:00")
 
 test_that("zero rates = no arrivals", {
-  expect_equal(nrow(zero_arrivals), 0)
+  expect_equal(nrow(zero_arrival), 0)
 })
 
 #simulated times, stations, acceptance probabilities = valid
@@ -160,13 +165,12 @@ test_that("simulated times are valid", {
   expect_true(all(arrivals$arrival_time < end))
 })
 
-
 #stations
 test_that("simulated stations are valid", {
   expect_true(all(arrivals$destination %in% rates$destination))
   expect_true(all(arrivals$origin %in% rates$origin))
   expect_true(all(c(arrivals$origin, arrivals$destination)
-                  %in% (C(rates$origin, rates$destination))))
+                  %in% (c(rates$origin, rates$destination))))
   
 })
 
@@ -195,12 +199,12 @@ count_test_rate <- rates |>
 
 count_sim <- replicate(100, {
   simulation <- simulate_arrivals(count_test_rate, 
-                                  "2022-03-01, 00:00:00",
-                                  "2022-03-08 00:00:00")
+                                  "2022-02-16 00:00:00",
+                                  "2022-02-22 00:00:00")
   nrow(simulation)
 })
 
 actual_count <- 7 * sum(count_test_rate$rate)
 
 actual_count
-mean(count_sim, na.rm = TRUE)           
+mean(count_sim, na.rm = TRUE)
