@@ -1,3 +1,20 @@
+bike_df <- read.csv("C:\\Users\\faith\\OneDrive\\Desktop\\STAT 1560 Masterbook\\data\\sample_bike.csv")
+bikes <- bike_df |>
+  select(-X) |> # drop saved row index
+  mutate(start_station = as.character(start_station),
+         end_station   = as.character(end_station),
+         start_time    = ymd_hms(start_time, tz = "UTC"),
+         end_time      = ymd_hms(end_time, tz = "UTC"))
+
+
+# check
+stopifnot(
+  !anyNA(bikes), # every value was read
+  all(bikes$end_time >= bikes$start_time), # no trip ends early
+  !any(bikes$start_station == "R" & bikes$end_station == "R")
+)
+str(bikes) 
+
 #Estimating arrival rates: arrival_rates_df 
 #' Estimate hourly request rates from bike-share trip data
 #'
@@ -105,11 +122,15 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
               .groups = "drop")
   
   # 6. OBSERVED DEPARTURES PER DAY (all 24 hours) 
+  valid_stations <- setdiff(unique(c(trips$start_station, 
+                                     trips$end_station)), "R")
   observed <- customers |>
     filter(start_time >= window_start, start_time < window_end) |>
-    mutate(hour = hour(start_time)) |>
-    count(origin = start_station, destination = end_station, hour) |>
-    complete(nesting(origin, destination), hour = 0:23,
+    mutate(hour = hour(start_time),
+           origin = start_station,
+           destination = end_station) |>
+    count(origin, destination, hour, name = "n") |>
+    complete(origin = valid_stations, destination = valid_stations, hour = 0:23,
              fill = list(n = 0)) |>
     mutate(observed_rate = n / n_days)
   
