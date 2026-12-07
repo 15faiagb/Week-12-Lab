@@ -37,7 +37,7 @@ source("bike_placement.R")
 
 # 2. Run small checks
 
-These checks use a short request sequence where the expected outcomes can be worked out by hand. They also check empty input, same-station trips, fixed fleet size, demand weights, and the multi-day comparison.
+These checks use a short request sequence where the expected outcomes can be worked out by hand. They also check empty input, same-station trips, fixed fleet size, demand weights, and the multi-day comparison.source("bike_placement.R")
 
 ```{r}
 source("test_bike_placement.R")
