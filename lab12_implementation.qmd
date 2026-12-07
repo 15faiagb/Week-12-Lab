@@ -50,24 +50,26 @@ The checks should print `All bike placement checks passed.` If a check fails, fi
 The script uses six complete days of the sample for observed hourly departure rates, then simulates 100 days starting February 22, 2022. The example fleet size is 100 bikes; change it to the fleet size agreed on by your group.
 
 ```{r}
-source("C:/Users/kikde/Downloads/STAT1560/Weekly Labs/Week-12-Lab/run_analysis.R")
+source("run_analysis.R")
 
 ```
 
 ```{r}
-source("run_analysis.R")
+# 125-bike fleet
+
 analysis <- run_analysis(
   data_path = "C:/Users/kikde/Downloads/STAT1560/Data/sample_bike.csv",
-  total_bikes = 100,
+  total_bikes = 125,
   n_days = 100,
   seed = 1560
 )
+
 analysis$placement_table
 analysis$comparison$overall
 ```
 
 ```{r}
-# Try a 200-bike fleet
+# 200-bike fleet
 
 analysis_200 <- run_analysis(
   data_path = "C:/Users/kikde/Downloads/STAT1560/Data/sample_bike.csv",
@@ -81,11 +83,6 @@ analysis_200$comparison$overall
 ```
 
 The returned object keeps the rates, demand weights, station-by-station plans, and simulation results together. For example:
-
-```{r}
-analysis$placement_table
-analysis$comparison$overall
-```
 
 # How to read the comparison
 
