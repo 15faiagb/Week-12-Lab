@@ -1,0 +1,3 @@
+"placement","total_requests","served","unserved","mean_served_per_day","satisfaction_pct"
+"constant",86524,82670,3854,826.7,95.5457445333087
+"rate_based",86524,84695,1829,846.95,97.8861356386667

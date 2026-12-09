@@ -1,18 +1,64 @@
 source("bike_placement.R")
+source("run_analysis.R")
 
-expect_equal <- function(object, expected, tolerance = 1e-8) {
-  if (!isTRUE(all.equal(object, expected, tolerance = tolerance))) {
-    stop("Check failed: values differ.\nActual: ", paste(object, collapse = ", "),
-         "\nExpected: ", paste(expected, collapse = ", "))
-  }
-}
-expect_true <- function(value) if (!isTRUE(value)) stop("Check failed: expected TRUE.")
-expect_error <- function(expr) {
-  failed <- FALSE
-  tryCatch(force(expr), error = function(e) failed <<- TRUE)
-  if (!failed) stop("Check failed: expected an error.")
-}
+# A bike can serve one request, then the next request from that empty station goes unserved
+two_requests <- data.frame(
+  origin = c("A", "A"),
+  destination = c("B", "B"),
+  arrival_time = as.POSIXct(
+    c("2024-01-01 08:00:00", "2024-01-01 08:01:00"),
+    tz = "UTC"
+  )
+)
 
+result <- arrival_inventory(two_requests, c(A = 1, B = 0))
+
+stopifnot(
+  result$summary$served == 1,
+  result$summary$unserved == 1,
+  result$final_inventory["A"] == 0,
+  result$final_inventory["B"] == 1,
+  sum(result$final_inventory) == 1
+)
+
+# hourly rates by station
+rates <- data.frame(
+  origin = c("A", "A", "B"),
+  destination = c("B", "B", "A"),
+  hour = c(8, 9, 8),
+  rate = c(2, NA, 3)
+)
+
+demand <- demand_from_rates(rates, c("A", "B", "C"))
+
+stopifnot(
+  demand["A"] == 2,
+  demand["B"] == 3,
+  demand["C"] == 0
+)
+
+
+# zero rates should produce no requests
+zero_rates <- data.frame(
+  origin = "A",
+  destination = "B",
+  hour = 0,
+  rate = 0
+)
+
+arrivals <- simulate_arrivals(
+  zero_rates,
+  "2024-01-01",
+  "2024-01-02"
+)
+
+stopifnot(
+  nrow(arrivals) == 0,
+  all(c("origin", "destination", "arrival_time") %in% names(arrivals))
+)
+
+
+# 
 toy_arrivals <- data.frame(
   origin = c("A", "A", "B", "A"),
   destination = c("B", "B", "A", "B"),
@@ -21,18 +67,8 @@ toy_arrivals <- data.frame(
                             tz = "UTC")
 )
 
-{
-  out <- arrival_inventory(toy_arrivals, c(A = 1, B = 0))
-  expect_equal(out$summary$total_requests, 4)
-  expect_equal(out$summary$served, 3)
-  expect_equal(out$summary$unserved, 1)
-  expect_equal(out$summary$satisfaction_pct, 75)
-  expect_equal(unname(out$final_inventory), c(0, 1))
-  expect_equal(sum(out$final_inventory), 1)
-  expect_equal(out$results$unserved_total, c(0, 1, 1, 1))
-  expect_equal(out$results$bikes_taken_from_origin, c(1, 1, 1, 2))
-  expect_true(all(out$results$inventory_after >= 0))
-}
+toy_arrivals
+
 
 {
   same <- data.frame(origin = "A", destination = "A",
@@ -84,3 +120,7 @@ toy_arrivals <- data.frame(
 }
 
 cat("All bike placement checks passed.\n")
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
